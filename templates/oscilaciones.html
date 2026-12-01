@@ -26,6 +26,7 @@
 @media(max-width:1050px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:720px){.app{display:block}.sidebar{width:100%;padding:14px}.brand{padding-bottom:12px}.side-label,.side-bottom{display:none}.nav{grid-template-columns:repeat(3,1fr);margin-top:12px}.nav a{text-align:center;padding:9px 4px;font-size:10px}.content{padding:20px 13px}.topbar{align-items:flex-start}.topbar h1{font-size:20px}.top-tag{display:none}.charts,.two-col{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr 1fr}.panel{padding:15px}.scenarios{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:10px}.metric strong{font-size:14px}}
 </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tema_azul_marino.css') }}">
 </head>
 <body>
 <div class="app">
@@ -39,6 +40,7 @@
     <a href="#iteraciones">Iteraciones</a>
     <a href="#analisis">Análisis</a>
     <a href="#historial">Historial</a>
+    <a href="#zonas-oscilacion">Análisis por zonas</a>
   </nav>
   <div class="side-bottom">Simulación académica<br><a href="/">← Volver al inicio</a></div>
 </aside>
@@ -128,6 +130,27 @@
     </div>
   </div>
   <footer class="text-center text-xs text-slate-500 py-5">SIMTELE-RISK · Módulo 3 · Simulación educativa; no utilizar para decisiones operativas de seguridad.</footer>
+
+  <section class="panel panel-zonas-oscilacion" id="zonas-oscilacion">
+    <h2>7. Registro y comparación de oscilaciones por zona</h2>
+    <p class="muted">Apartado complementario al simulador original. Permite registrar mediciones observadas por zona o estación y comparar sus valores; no modifica ni sustituye los escenarios RK2/RK4.</p>
+    <form id="form-oscilacion-zona" class="zona-form-grid">
+      <div class="field"><label for="oz-zona">Zona geográfica</label><input id="oz-zona" required maxlength="120" placeholder="Ej. Miraflores, Irpavi, Río Seco"></div>
+      <div class="field"><label for="oz-linea">Línea (opcional)</label><select id="oz-linea"><option value="">Sin línea asociada</option></select></div>
+      <div class="field"><label for="oz-estacion">Estación (opcional)</label><select id="oz-estacion"><option value="">Sin estación asociada</option></select></div>
+      <div class="field"><label for="oz-valor">Valor medido</label><input id="oz-valor" type="number" min="0" step="any" required placeholder="0.025"></div>
+      <div class="field"><label for="oz-unidad">Unidad</label><select id="oz-unidad"><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option><option value="m/s">m/s</option><option value="g">g</option></select></div>
+      <div class="field"><label for="oz-observacion">Observación (opcional)</label><input id="oz-observacion" maxlength="500" placeholder="Condición de medición"></div>
+      <div class="field zona-form-submit"><button class="btn btn-primary" type="submit" id="oz-guardar">Registrar medición</button><span id="oz-mensaje" class="muted" role="status"></span></div>
+    </form>
+    <div class="two-col zona-resultados">
+      <div class="metric"><h3>Zona con mayor promedio</h3><strong id="oz-zona-mayor">Sin registros</strong><p id="oz-zona-mayor-valor" class="muted">Registra mediciones para comparar.</p></div>
+      <div class="metric"><h3>Mediciones registradas</h3><strong id="oz-total">0</strong><p class="muted">Datos ingresados en el sistema.</p></div>
+    </div>
+    <h3>Comparación por zona</h3><div id="oz-grafico" class="zona-barras"><p class="muted">Todavía no hay mediciones registradas.</p></div>
+    <h3>Últimas mediciones</h3><div id="oz-tabla" class="table-wrap"><p class="muted">Sin registros.</p></div>
+  </section>
+
 </main>
 </div>
 <script>
@@ -185,5 +208,6 @@ document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{d
 window.addEventListener('resize',()=>{if(lastRun){draw($('cx'),lastRun.puntos,'x','#087dcc');draw($('cv'),lastRun.puntos,'v','#15966a')}});
 setCase('normal');renderHistory();run();
 </script>
+<script src="{{ url_for('static', filename='js/oscilaciones_zonas.js') }}"></script>
 </body>
 </html>

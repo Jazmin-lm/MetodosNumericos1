@@ -13,6 +13,13 @@ class ComponenteMecanico(db.Model):
     unidad_indicador = db.Column(db.String(20), nullable=False)
     umbral_inspeccion = db.Column(db.Float)
 
+    # Referencias opcionales añadidas para vincular el inventario existente
+    # con la red de Mi Teleférico. Los registros anteriores siguen siendo válidos.
+    linea_id = db.Column(db.Integer, db.ForeignKey("linea_teleferico.id"), nullable=True)
+    estacion_id = db.Column(db.Integer, db.ForeignKey("estacion_teleferico.id"), nullable=True)
+    linea = db.relationship("LineaTeleferico", back_populates="componentes")
+    estacion = db.relationship("EstacionTeleferico", back_populates="componentes")
+
     mediciones = db.relationship(
         "MedicionDeterioro",
         back_populates="componente",

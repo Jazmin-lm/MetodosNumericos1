@@ -40,3 +40,21 @@ __all__ = [
     "Reconstruccion",
     "DetalleReconstruccion",
 ]
+
+
+# Catálogo de líneas/estaciones y funciones complementarias añadidas.
+from models.teleferico import (
+    LineaTeleferico,
+    EstacionTeleferico,
+    LineaEstacion,
+    MantenimientoProgramado,
+    RegistroOscilacionZona,
+)
+
+__all__ += [
+    "LineaTeleferico",
+    "EstacionTeleferico",
+    "LineaEstacion",
+    "MantenimientoProgramado",
+    "RegistroOscilacionZona",
+]

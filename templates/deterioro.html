@@ -11,6 +11,7 @@
           href="{{ url_for('static', filename='css/deterioro.css') }}">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tema_azul_marino.css') }}">
 </head>
 
 <body>
@@ -70,7 +71,10 @@
     <span class="menu-titulo">ANÁLISIS</span>
 
     <a href="#mantenimiento" class="menu-enlace">
-        <span>🔧</span> Mantenimiento
+        <span>🔧</span> Mantenimiento predictivo
+    </a>
+    <a href="#lineas-mantenimiento" class="menu-enlace">
+        <span>🚡</span> Líneas y calendario
     </a>
 
     <a href="#historial" class="menu-enlace">
@@ -307,6 +311,20 @@
                         </div>
 
                         <div class="campo">
+                            <label for="componente-linea">Línea de teleférico (opcional)</label>
+                            <select id="componente-linea">
+                                <option value="">Sin línea asociada</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="componente-estacion">Estación (opcional)</label>
+                            <select id="componente-estacion">
+                                <option value="">Sin estación asociada</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
                             <label for="unidad-indicador">
                                 Unidad del indicador
                             </label>
@@ -372,6 +390,7 @@
                                 <th>Nombre</th>
                                 <th>Tipo</th>
                                 <th>Ubicación</th>
+                                <th>Línea / estación</th>
                                 <th>Unidad</th>
                                 <th>Umbral</th>
                                 <th>Acciones</th>
@@ -380,7 +399,7 @@
 
                         <tbody id="inventario-componentes">
                             <tr>
-                                <td colspan="7" class="sin-datos">
+                                <td colspan="8" class="sin-datos">
                                     No hay componentes registrados todavía.
                                 </td>
                             </tr>
@@ -1111,6 +1130,41 @@
     <article class="tarjeta-raices"><div class="titulo-tarjeta"><h3>Simulación de intervención</h3><p>Evalúa cómo cambiaría la predicción si una intervención redujera el indicador de deterioro.</p></div><div class="configuracion-raices"><div class="campo-raices"><label for="reduccion-mantenimiento">Reducción hipotética (%)</label><input type="number" id="reduccion-mantenimiento" min="1" max="99" step="1" value="20"><small>Porcentaje supuesto de reducción del deterioro actual.</small></div></div><button type="button" class="btn-ejecutar-raices" id="btn-simular-mantenimiento" disabled>Simular intervención</button><div id="resultado-intervencion-mantenimiento" class="oculto"><div class="indicadores-raices"><div class="indicador-raices"><span>Antes</span><strong id="intervencion-antes">--</strong><small>Deterioro actual</small></div><div class="indicador-raices"><span>Después</span><strong id="intervencion-despues">--</strong><small>Deterioro hipotético</small></div><div class="indicador-raices"><span>Nuevo tiempo estimado</span><strong id="intervencion-tiempo">--</strong><small>Tiempo adicional tras intervención</small></div></div><p id="intervencion-interpretacion" class="resumen-iteraciones-raices"></p></div><p id="mensaje-intervencion-mantenimiento" class="mensaje-raices"></p></article>
 </section>
 
+
+<section id="lineas-mantenimiento" class="seccion oculto">
+    <div class="encabezado-seccion"><div><span class="etiqueta-seccion">RED DE MI TELEFÉRICO</span>
+        <h2>Líneas y mantenimiento programado</h2>
+        <p>Catálogo de líneas y estaciones, más un calendario complementario de intervenciones. Esta sección se añade a la planificación predictiva existente.</p></div></div>
+    <article class="tarjeta-raices"><div class="titulo-tarjeta"><h3>Catálogo de líneas y recorridos</h3>
+        <p>Colores de identificación y estaciones según la información institucional consultada.</p></div>
+        <div id="catalogo-lineas-teleferico" class="catalogo-lineas"><p>Cargando líneas y estaciones...</p></div>
+        <small class="nota-catalogo">Los tonos HEX son aproximaciones de interfaz para distinguir las líneas; no se presentan como códigos corporativos oficiales.</small></article>
+    <article class="tarjeta-raices"><div class="titulo-tarjeta"><h3>Registrar mantenimiento programado</h3>
+        <p>Este calendario es adicional al mantenimiento predictivo y a la simulación de intervención que ya existen.</p></div>
+        <form id="form-mantenimiento-programado" class="form-programacion">
+            <div class="campo-raices"><label for="mp-linea">Línea de teleférico</label><select id="mp-linea" required><option value="">Selecciona una línea</option></select></div>
+            <div class="campo-raices"><label for="mp-estacion">Estación (opcional)</label><select id="mp-estacion"><option value="">Toda la línea</option></select></div>
+            <div class="campo-raices"><label for="mp-componente">Componente existente (opcional)</label><select id="mp-componente"><option value="">Sin componente asociado</option></select></div>
+            <div class="campo-raices"><label for="mp-titulo">Actividad de mantenimiento</label><input id="mp-titulo" type="text" maxlength="140" placeholder="Ej. Inspección preventiva" required></div>
+            <div class="campo-raices"><label for="mp-tipo">Tipo</label><select id="mp-tipo"><option>Preventivo</option><option>Correctivo</option><option>Inspección</option><option>Otro</option></select></div>
+            <div class="campo-raices"><label for="mp-fecha">Fecha programada</label><input id="mp-fecha" type="date" required></div>
+            <div class="campo-raices"><label for="mp-fecha-fin">Fecha de finalización prevista (opcional)</label><input id="mp-fecha-fin" type="date"></div>
+            <div class="campo-raices campo-programacion-ancho"><label for="mp-observacion">Observaciones</label><textarea id="mp-observacion" rows="2" placeholder="Detalle adicional..."></textarea></div>
+            <div class="campo-programacion-ancho"><button type="submit" class="btn-ejecutar-raices">Guardar mantenimiento</button><p id="mp-mensaje" class="mensaje-raices" role="status"></p></div>
+        </form></article>
+    <article class="tarjeta-raices"><div class="titulo-tarjeta"><h3>Calendario y próximos mantenimientos</h3><p>Las alertas se calculan según la fecha registrada: próximo, vencido o finalizado.</p></div>
+        <div class="calendario-mantenimiento">
+            <div class="calendario-toolbar">
+                <button type="button" id="mp-mes-anterior" aria-label="Mes anterior">←</button>
+                <strong id="mp-mes-titulo">Calendario de mantenimiento</strong>
+                <button type="button" id="mp-mes-siguiente" aria-label="Mes siguiente">→</button>
+            </div>
+            <div id="mp-calendario" class="calendario-grid"><p>Cargando calendario...</p></div>
+        </div>
+        <h3 class="subtitulo-programacion">Listado de mantenimientos</h3>
+        <div id="lista-mantenimientos-programados" class="tabla-contenedor-raices"><p>Cargando programación...</p></div></article>
+</section>
+
 <section id="historial" class="seccion oculto">
 
     <div class="seccion-encabezado">
@@ -1197,6 +1251,7 @@
 </div>
 
 <script src="{{ url_for('static', filename='js/deterioro.js') }}"></script>
+<script src="{{ url_for('static', filename='js/teleferico_mantenimiento.js') }}"></script>
 
 </body>
 </html>

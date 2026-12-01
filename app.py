@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify
-from datetime import datetime
+from datetime import datetime, date
+from collections import defaultdict
 import math
 
 # Importación de métodos numéricos
@@ -1044,6 +1045,9 @@ def listar_componentes():
             "nombre": componente.nombre,
             "tipo": componente.tipo,
             "ubicacion": componente.ubicacion,
+            "linea": componente.linea.nombre if componente.linea else None,
+            "linea_color": componente.linea.color_hex if componente.linea else None,
+            "estacion": componente.estacion.nombre if componente.estacion else None,
             "descripcion": componente.descripcion,
             "unidad_indicador": componente.unidad_indicador,
             "umbral_inspeccion": componente.umbral_inspeccion,
@@ -1099,6 +1103,19 @@ def registrar_componente():
                 "error": "El umbral no puede ser negativo."
             }), 400
 
+        linea_id = int(datos["linea_id"]) if datos.get("linea_id") else None
+        estacion_id = int(datos["estacion_id"]) if datos.get("estacion_id") else None
+        if linea_id and db.session.get(LineaTeleferico, linea_id) is None:
+            return jsonify({"error": "La línea seleccionada no existe."}), 400
+        if estacion_id:
+            estacion = db.session.get(EstacionTeleferico, estacion_id)
+            if estacion is None:
+                return jsonify({"error": "La estación seleccionada no existe."}), 400
+            if linea_id and not LineaEstacion.query.filter_by(
+                linea_id=linea_id, estacion_id=estacion_id
+            ).first():
+                return jsonify({"error": "La estación no pertenece a la línea seleccionada."}), 400
+
         nuevo = ComponenteMecanico(
             codigo=codigo,
             nombre=str(datos["nombre"]).strip(),
@@ -1106,7 +1123,9 @@ def registrar_componente():
             ubicacion=str(datos.get("ubicacion") or "").strip(),
             descripcion=str(datos.get("descripcion") or "").strip(),
             unidad_indicador=str(datos["unidad_indicador"]).strip(),
-            umbral_inspeccion=umbral
+            umbral_inspeccion=umbral,
+            linea_id=linea_id,
+            estacion_id=estacion_id
         )
 
         db.session.add(nuevo)
@@ -2002,6 +2021,194 @@ def simular_intervencion_mantenimiento():
         db.session.rollback()
         app.logger.exception("Error al simular intervención de mantenimiento")
         return jsonify({"exito": False, "error": "No se pudo simular la intervención."}), 500
+
+
+# ============================================================
+# CATÁLOGO DE MI TELEFÉRICO Y MANTENIMIENTO PROGRAMADO
+# Endpoints complementarios: no reemplazan las funciones previas
+# de deterioro, integración ni mantenimiento predictivo.
+# ============================================================
+
+@app.route("/api/teleferico/catalogo", methods=["GET"])
+def api_catalogo_teleferico():
+    lineas = LineaTeleferico.query.filter_by(activa=True).order_by(LineaTeleferico.nombre).all()
+    salida = []
+    for linea in lineas:
+        relaciones = LineaEstacion.query.filter_by(linea_id=linea.id).order_by(LineaEstacion.orden).all()
+        salida.append({
+            "id": linea.id, "codigo": linea.codigo, "nombre": linea.nombre,
+            "color": linea.color_hex,
+            "estaciones": [{
+                "id": r.estacion.id, "nombre": r.estacion.nombre,
+                "zona": r.estacion.zona, "municipio": r.estacion.municipio,
+                "orden": r.orden
+            } for r in relaciones]
+        })
+    return jsonify({"exito": True, "lineas": salida})
+
+
+@app.route("/api/mantenimiento/programados", methods=["GET"])
+def api_listar_mantenimientos_programados():
+    registros = MantenimientoProgramado.query.order_by(
+        MantenimientoProgramado.fecha_programada.asc(),
+        MantenimientoProgramado.id.desc()
+    ).all()
+    hoy = date.today()
+    salida = []
+    for r in registros:
+        estado = r.estado
+        if estado.lower() in ("finalizado", "cancelado", "en ejecución"):
+            estado_visual = estado
+        elif r.fecha_programada < hoy:
+            estado_visual = "Vencido"
+        elif (r.fecha_programada - hoy).days <= 7:
+            estado_visual = "Próximo"
+        else:
+            estado_visual = estado
+        salida.append({
+            "id": r.id, "titulo": r.titulo, "tipo": r.tipo,
+            "linea": r.linea.nombre, "linea_id": r.linea_id,
+            "color": r.linea.color_hex,
+            "estacion": r.estacion.nombre if r.estacion else None,
+            "componente": r.componente.nombre if r.componente else None,
+            "fecha_programada": r.fecha_programada.isoformat(),
+            "fecha_fin": r.fecha_fin.isoformat() if r.fecha_fin else None,
+            "estado": r.estado, "estado_visual": estado_visual,
+            "observacion": r.observacion
+        })
+    return jsonify({"exito": True, "mantenimientos": salida})
+
+
+@app.route("/api/mantenimiento/programados", methods=["POST"])
+def api_crear_mantenimiento_programado():
+    datos = request.get_json(silent=True) or {}
+    try:
+        linea_id = int(datos.get("linea_id"))
+        fecha_programada = date.fromisoformat(str(datos.get("fecha_programada", "")))
+        fecha_fin_txt = datos.get("fecha_fin")
+        fecha_fin = date.fromisoformat(fecha_fin_txt) if fecha_fin_txt else None
+        titulo = str(datos.get("titulo", "")).strip()
+        tipo = str(datos.get("tipo", "Preventivo")).strip()
+        if not titulo:
+            raise ValueError("Escribe una descripción del mantenimiento.")
+        if fecha_fin and fecha_fin < fecha_programada:
+            raise ValueError("La fecha final no puede ser anterior a la fecha programada.")
+    except (TypeError, ValueError) as error:
+        return jsonify({"exito": False, "error": str(error) or "Datos de fecha inválidos."}), 400
+
+    linea = db.session.get(LineaTeleferico, linea_id)
+    if linea is None:
+        return jsonify({"exito": False, "error": "La línea seleccionada no existe."}), 404
+
+    try:
+        estacion_id = int(datos["estacion_id"]) if datos.get("estacion_id") else None
+        componente_id = int(datos["componente_id"]) if datos.get("componente_id") else None
+    except (TypeError, ValueError):
+        return jsonify({"exito": False, "error": "La estación o el componente seleccionado no es válido."}), 400
+    if estacion_id:
+        estacion = db.session.get(EstacionTeleferico, estacion_id)
+        if estacion is None or not LineaEstacion.query.filter_by(
+            linea_id=linea.id, estacion_id=estacion.id
+        ).first():
+            return jsonify({"exito": False, "error": "La estación no pertenece a la línea seleccionada."}), 400
+    if componente_id:
+        componente = db.session.get(ComponenteMecanico, componente_id)
+        if componente is None:
+            return jsonify({"exito": False, "error": "El componente seleccionado no existe."}), 400
+        if componente.linea_id and componente.linea_id != linea.id:
+            return jsonify({"exito": False, "error": "El componente está asociado a otra línea."}), 400
+
+    registro = MantenimientoProgramado(
+        linea_id=linea.id, estacion_id=estacion_id,
+        componente_id=componente_id, titulo=titulo, tipo=tipo,
+        fecha_programada=fecha_programada, fecha_fin=fecha_fin,
+        estado="Programado", observacion=(datos.get("observacion") or "").strip() or None
+    )
+    db.session.add(registro)
+    db.session.commit()
+    return jsonify({"exito": True, "id": registro.id, "mensaje": "Mantenimiento programado correctamente."}), 201
+
+
+@app.route("/api/mantenimiento/programados/<int:registro_id>", methods=["PATCH"])
+def api_actualizar_estado_mantenimiento_programado(registro_id):
+    registro = db.session.get(MantenimientoProgramado, registro_id)
+    if registro is None:
+        return jsonify({"exito": False, "error": "El mantenimiento no existe."}), 404
+    estado = str((request.get_json(silent=True) or {}).get("estado", "")).strip()
+    permitidos = {"Programado", "En ejecución", "Finalizado", "Cancelado"}
+    if estado not in permitidos:
+        return jsonify({"exito": False, "error": "Estado de mantenimiento no válido."}), 400
+    registro.estado = estado
+    db.session.commit()
+    return jsonify({"exito": True, "mensaje": "Estado actualizado."})
+
+
+# ============================================================
+# REGISTRO Y COMPARACIÓN DE OSCILACIONES POR ZONA
+# El simulador original RK2/RK4 permanece intacto.
+# ============================================================
+
+@app.route("/api/oscilaciones/zonas", methods=["GET"])
+def api_listar_oscilaciones_zonas():
+    registros = RegistroOscilacionZona.query.order_by(
+        RegistroOscilacionZona.fecha_medicion.desc()
+    ).all()
+    agrupados = defaultdict(list)
+    salida = []
+    for r in registros:
+        agrupados[(r.zona, r.unidad)].append(float(r.valor))
+        salida.append({
+            "id": r.id, "zona": r.zona, "valor": float(r.valor),
+            "unidad": r.unidad, "fecha": r.fecha_medicion.isoformat(),
+            "linea": r.linea.nombre if r.linea else None,
+            "color": r.linea.color_hex if r.linea else None,
+            "estacion": r.estacion.nombre if r.estacion else None,
+            "observacion": r.observacion
+        })
+    resumen = [{
+        "zona": zona, "unidad": unidad, "cantidad": len(valores),
+        "promedio": sum(valores) / len(valores), "maximo": max(valores)
+    } for (zona, unidad), valores in agrupados.items()]
+    resumen.sort(key=lambda x: x["promedio"], reverse=True)
+    return jsonify({"exito": True, "registros": salida, "resumen": resumen})
+
+
+@app.route("/api/oscilaciones/zonas", methods=["POST"])
+def api_registrar_oscilacion_zona():
+    datos = request.get_json(silent=True) or {}
+    zona = str(datos.get("zona", "")).strip()
+    try:
+        valor = float(datos.get("valor"))
+        if not math.isfinite(valor) or valor < 0:
+            raise ValueError("El valor debe ser un número positivo o cero.")
+        linea_id = int(datos["linea_id"]) if datos.get("linea_id") else None
+        estacion_id = int(datos["estacion_id"]) if datos.get("estacion_id") else None
+    except (TypeError, ValueError) as error:
+        return jsonify({"exito": False, "error": str(error)}), 400
+    if not zona:
+        return jsonify({"exito": False, "error": "Indica la zona de medición."}), 400
+    if linea_id and db.session.get(LineaTeleferico, linea_id) is None:
+        return jsonify({"exito": False, "error": "La línea seleccionada no existe."}), 404
+    if estacion_id:
+        estacion = db.session.get(EstacionTeleferico, estacion_id)
+        if estacion is None:
+            return jsonify({"exito": False, "error": "La estación seleccionada no existe."}), 404
+        if linea_id and not LineaEstacion.query.filter_by(
+            linea_id=linea_id, estacion_id=estacion_id
+        ).first():
+            return jsonify({"exito": False, "error": "La estación no corresponde a la línea elegida."}), 400
+        if not datos.get("zona"):
+            zona = estacion.zona or estacion.nombre
+
+    registro = RegistroOscilacionZona(
+        zona=zona, linea_id=linea_id, estacion_id=estacion_id,
+        valor=valor, unidad=(str(datos.get("unidad", "m")).strip() or "m"),
+        observacion=(datos.get("observacion") or "").strip() or None
+    )
+    db.session.add(registro)
+    db.session.commit()
+    return jsonify({"exito": True, "id": registro.id, "mensaje": "Medición por zona registrada."}), 201
+
 
 
 if __name__ == "__main__":

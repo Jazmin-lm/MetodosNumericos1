@@ -1,0 +1,574 @@
+/* SIMTELE-RISK · Tema corporativo azul marino oscuro
+   Hoja transversal: conserva las estructuras y estados originales. */
+:root {
+  --sr-bg: #0a1423;
+  --sr-bg-2: #0e1b2d;
+  --sr-panel: #14243a;
+  --sr-panel-2: #192d46;
+  --sr-border: #2b405b;
+  --sr-text: #e5edf7;
+  --sr-muted: #a5b5ca;
+  --sr-accent: #3b82f6;
+  --sr-accent-hover: #2563eb;
+}
+html { color-scheme: dark; scroll-behavior: smooth; }
+body { background: var(--sr-bg) !important; color: var(--sr-text) !important; }
+main, .contenido, .content { color: var(--sr-text); }
+h1,h2,h3,h4,h5,strong,b { color: inherit; }
+p,small,.muted,.texto-secundario,.ruta,.eyebrow { color: var(--sr-muted); }
+a { color: #8dbbff; }
+button { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+
+/* Menú lateral homogéneo inspirado en el módulo 4 */
+.sidebar, .sidebar-panel {
+  width: 255px !important; min-width: 255px !important; flex: 0 0 255px !important;
+  height: 100vh !important; min-height: 100vh !important;
+  position: sticky !important; top: 0 !important; align-self: flex-start;
+  overflow-y: auto; z-index: 30;
+  background: linear-gradient(180deg, #081426 0%, #10243d 100%) !important;
+  color: #f3f7fc !important; border-right: 1px solid #263a54;
+  box-shadow: 8px 0 28px rgba(0,0,0,.18);
+}
+.sidebar .marca, .sidebar .brand, .sidebar-panel > div:first-child {
+  border-color: rgba(255,255,255,.12) !important;
+}
+.sidebar .marca strong, .sidebar .marca h2, .sidebar .brand strong,
+.sidebar .modulo-info h3 { color: #f4f7fb !important; }
+.sidebar .marca small, .sidebar .marca span, .sidebar .brand small,
+.sidebar .menu-titulo, .sidebar .side-label, .sidebar .modulo-info p,
+.sidebar .sidebar-pie, .sidebar .sidebar-inferior, .sidebar .side-bottom {
+  color: #9fb2ca !important;
+}
+.sidebar .menu-enlace, .sidebar .menu-link, .sidebar .nav a,
+.sidebar-panel .nav-link-item {
+  color: #c0ccdc !important; border-radius: 8px !important;
+  transition: background .18s ease, color .18s ease;
+}
+.sidebar .menu-enlace:hover, .sidebar .menu-enlace.activo,
+.sidebar .menu-link:hover, .sidebar .menu-link.activo,
+.sidebar .nav a:hover, .sidebar .nav a.active,
+.sidebar-panel .nav-link-item:hover, .sidebar-panel .nav-link-item.active {
+  background: #29466b !important; color: #fff !important;
+}
+.sidebar .menu-link.activo, .sidebar .nav a.active,
+.sidebar-panel .nav-link-item.active { border-left: 3px solid #65a2ff; }
+.sidebar a.volver-inicio, .sidebar .side-bottom a,
+.sidebar-panel a { color: #c8d8eb !important; }
+
+/* Superficies y tarjetas */
+.panel, .tarjeta, .tarjeta-raices, .tarjeta-informacion, .tarjeta-resumen,
+.panel-detalle, .surface-card, .surface-banner, .metric, .history-item,
+.visual-card, .module-card, .stat-item, .about-content, .contenedor,
+.panel-zonas-oscilacion {
+  background: var(--sr-panel) !important; color: var(--sr-text) !important;
+  border-color: var(--sr-border) !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.18);
+}
+.tarjetas-resumen .tarjeta-resumen, .tarjeta-resumen {
+  background: var(--sr-panel-2) !important; border: 1px solid var(--sr-border) !important;
+}
+.bienvenida, .barra-superior, .topbar, .titulo-seccion, .encabezado-seccion {
+  color: var(--sr-text) !important;
+}
+.bienvenida, .surface-banner { background: linear-gradient(135deg,#142a44,#1a3554) !important; }
+.formula-raices, .callout, .equation, .scenario, .field, .metric,
+.result-box, .history-item { border-color: var(--sr-border) !important; }
+.scenario, .callout, .equation { background: #102039 !important; color: #dce8f7 !important; }
+.scenario.active { background: #244c7b !important; border-color: #5791df !important; }
+
+/* Inputs */
+input, select, textarea,
+.field-input, .campo-raices input, .campo-raices select, .campo-raices textarea {
+  background: #0d1a2c !important; color: #edf4fc !important;
+  border: 1px solid #38506e !important; border-radius: 8px;
+}
+input::placeholder, textarea::placeholder { color: #8194ad !important; }
+label { color: #cbd8e8 !important; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(73,145,240,.35); border-color: #5791df !important;
+}
+
+/* Tablas */
+table { color: #dce7f4 !important; border-color: var(--sr-border) !important; }
+th { background: #1b304b !important; color: #eaf2fc !important; }
+td { border-color: #2b405b !important; }
+tbody tr:nth-child(even) { background: rgba(255,255,255,.025) !important; }
+tbody tr:hover { background: rgba(59,130,246,.09) !important; }
+hr, .border-b, .border-t { border-color: var(--sr-border) !important; }
+
+/* Tailwind utilities utilizadas en el módulo 1 y en el módulo 3 */
+.bg-white, .bg-slate-50, .bg-slate-100, .bg-blue-50, .bg-gray-50 {
+  background-color: var(--sr-panel) !important;
+}
+.bg-slate-800, .bg-slate-900 { background-color: #0b1728 !important; }
+.text-slate-900, .text-slate-800, .text-slate-700, .text-gray-900,
+.text-gray-800, .text-gray-700 { color: #e5edf7 !important; }
+.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500 {
+  color: #a5b5ca !important;
+}
+.border-slate-200, .border-slate-300, .border-gray-200 { border-color: var(--sr-border) !important; }
+
+/* Portada */
+.navbar, .encabezado { background: #0b192c !important; color: #f4f7fb !important; border-color: var(--sr-border) !important; }
+.nav-links a, .encabezado nav a { color: #c0ccdc !important; }
+.stats { background: #101f33 !important; color: #e5edf7 !important; }
+.modules-section, .about-section { background: #0a1423 !important; color: #e5edf7 !important; }
+.module-card:hover { border-color: #5791df !important; transform: translateY(-3px); }
+.module-number, .tag, .section-heading p { color: #91bdf2 !important; }
+footer, .pie { color: #9fb2ca !important; }
+
+/* Nuevos componentes de líneas y calendario */
+.catalogo-lineas { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:16px; }
+.linea-catalogo-item { background:#0e1b2d; border:1px solid #2b405b; border-radius:10px; padding:14px; }
+.linea-catalogo-titulo { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.linea-catalogo-titulo small { color:#9fb2ca; margin-left:auto; }
+.linea-muestra-color { width:13px; height:13px; border-radius:50%; border:1px solid #ffffff55; display:inline-block; }
+.linea-estaciones { display:flex; flex-wrap:wrap; gap:7px; color:#d7e3f2; font-size:12px; }
+.linea-estaciones span { display:inline-flex; align-items:center; gap:5px; background:#1a304b; padding:6px 8px; border-radius:6px; }
+.linea-estaciones small { color:#9fb2ca; }
+.linea-estaciones b { color:#78aef3; }
+.nota-catalogo { display:block; margin-top:12px; color:#9fb2ca; }
+.form-programacion { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:15px; }
+.campo-programacion-ancho { grid-column:1/-1; }
+.tabla-scroll-programacion { overflow-x:auto; }
+.tabla-programacion { width:100%; border-collapse:collapse; min-width:760px; }
+.tabla-programacion th,.tabla-programacion td { padding:11px; text-align:left; border-bottom:1px solid #2b405b; }
+.tabla-programacion td small { display:block; color:#9fb2ca; margin-top:3px; }
+.linea-etiqueta { display:inline-flex; align-items:center; gap:7px; }
+.linea-etiqueta i { display:inline-block; width:11px; height:11px; border-radius:50%; }
+.estado-programacion { display:inline-block; border-radius:20px; padding:5px 9px; font-size:11px; font-weight:700; }
+.estado-vencido { background:#572b35; color:#ffb4bf; }
+.estado-proximo { background:#59451f; color:#ffdc8b; }
+.estado-finalizado { background:#174633; color:#a4e6c0; }
+.estado-programado { background:#1b3c60; color:#b5d6ff; }
+.mp-estado,.mp-actualizar { margin:2px; padding:6px 8px; border-radius:6px; font-size:11px; }
+.mp-actualizar { background:#24558c; color:white; border:0; }
+.estado-vacio-programacion { color:#9fb2ca; padding:14px; }
+.form-programacion .campo-raices { min-width:0; }
+.form-programacion textarea { width:100%; }
+
+/* Apartado opcional de análisis por zonas del módulo 3 */
+.zona-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.zona-form-grid .field { min-width:0; }
+.zona-form-grid input,.zona-form-grid select { width:100%; padding:10px; border-radius:7px; }
+.zona-form-submit { display:flex; align-items:center; gap:12px; grid-column:1/-1; }
+.zona-resultados { margin:18px 0; }
+.zona-barras { display:grid; gap:14px; margin:14px 0 22px; }
+.zona-barra-cabecera { display:flex; justify-content:space-between; gap:12px; font-size:12px; margin-bottom:6px; }
+.zona-barra-cabecera span { color:#a5b5ca; }
+.zona-barra-fondo { height:12px; border-radius:20px; background:#263a54; overflow:hidden; }
+.zona-barra-valor { height:100%; background:linear-gradient(90deg,#2563eb,#59a2ff); border-radius:20px; }
+.zona-linea-punto { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+.panel-zonas-oscilacion { margin-top:24px; }
+@media (max-width: 900px) {
+  .sidebar,.sidebar-panel { width:220px !important; min-width:220px !important; flex-basis:220px !important; }
+  .zona-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .sidebar,.sidebar-panel { width:100% !important; min-width:0 !important; flex-basis:auto !important; height:auto !important; min-height:0 !important; position:relative !important; }
+  .form-programacion,.zona-form-grid { grid-template-columns:1fr; }
+  .campo-programacion-ancho,.zona-form-submit { grid-column:1; }
+}
+
+/* Variantes de utilidad presentes en el módulo de detención */
+[class~="bg-blue-100"], [class~="bg-blue-200/80"], [class~="bg-blue-50/40"],
+[class~="bg-red-100"] { background-color: #172d47 !important; }
+[class~="text-blue-700"], [class~="text-blue-800"], [class~="text-blue-800/80"],
+[class~="text-blue-900"], [class~="text-blue-900/80"], [class~="text-blue-950"],
+[class~="text-indigo-900"] { color: #c8def8 !important; }
+[class~="text-red-800"] { color: #ffc1ca !important; }
+[class~="border-blue-200"], [class~="border-blue-200/80"],
+[class~="border-blue-300"], [class~="border-red-300"] { border-color: #385574 !important; }
+
+.calendario-mantenimiento { margin:16px 0 22px; background:#0e1b2d; border:1px solid #2b405b; border-radius:10px; padding:14px; }
+.calendario-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; text-transform:capitalize; }
+.calendario-toolbar button { background:#244b77; color:#fff; border:1px solid #42658d; border-radius:7px; padding:7px 13px; cursor:pointer; }
+.calendario-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.calendario-dia-nombre { text-align:center; color:#9fb2ca; font-size:11px; font-weight:700; padding:7px 2px; }
+.calendario-dia { min-height:86px; min-width:0; background:#14243a; border:1px solid #2b405b; border-radius:7px; padding:6px; overflow:hidden; }
+.calendario-dia.vacio { background:transparent; border-color:transparent; }
+.calendario-numero { display:block; color:#dce8f7; font-size:12px; font-weight:700; margin-bottom:5px; }
+.calendario-evento { display:flex; align-items:center; gap:4px; border-left:3px solid #5791df; background:#1a304b; color:#dce8f7; border-radius:4px; padding:4px; margin:3px 0; font-size:9px; line-height:1.25; overflow-wrap:anywhere; }
+.calendario-evento i { flex:0 0 7px; width:7px; height:7px; border-radius:50%; }
+.subtitulo-programacion { margin:16px 0 8px; }
+@media (max-width:680px) {
+  .calendario-dia { min-height:62px; padding:3px; }
+  .calendario-evento { font-size:8px; }
+  .calendario-dia-nombre { font-size:9px; }
+}
+
+
+/* =========================================================
+   PALETA GLOBAL CLARA VERDE-AZULADA
+   Solo modifica la presentación visual; no altera estructura
+   ni comportamiento de los módulos.
+========================================================= */
+:root {
+  color-scheme: light;
+  --sr-bg: #f1f8f7;
+  --sr-bg-2: #e7f2f1;
+  --sr-panel: #ffffff;
+  --sr-panel-2: #eaf5f3;
+  --sr-border: #c9dfdc;
+  --sr-text: #173b3d;
+  --sr-muted: #527174;
+  --sr-accent: #168b83;
+  --sr-accent-hover: #0f716d;
+  --sr-teal-900: #174b50;
+  --sr-teal-800: #21666a;
+  --sr-teal-700: #168b83;
+  --sr-teal-200: #cce9e4;
+  --sr-teal-100: #e4f3f0;
+}
+html { color-scheme: light !important; }
+body {
+  background: #f1f8f7 !important;
+  color: #173b3d !important;
+}
+body, main, .contenido, .content, .contenedor, .aplicacion, .app,
+section, article, header, footer {
+  color: #173b3d;
+}
+h1, h2, h3, h4, h5, h6, strong, b, th, label {
+  color: #173b3d;
+}
+p, small, .muted, .texto-secundario, .ruta, .eyebrow,
+.subtitulo, .nota-catalogo, .estado-vacio-programacion {
+  color: #527174;
+}
+a { color: #147c78; }
+a:hover { color: #0c5d5b; }
+button {
+  transition: background-color .18s ease, border-color .18s ease,
+              color .18s ease, transform .18s ease;
+}
+
+/* Navegación global y menús internos de cada módulo */
+.sidebar, .sidebar-panel {
+  background: linear-gradient(180deg, #e2f1ef 0%, #d4e9e6 100%) !important;
+  color: #173b3d !important;
+  border-right: 1px solid #bfd9d5 !important;
+  box-shadow: 5px 0 20px rgba(30, 83, 80, .07) !important;
+}
+.sidebar .marca, .sidebar .brand, .sidebar-panel > div:first-child {
+  border-color: #c3dcd8 !important;
+}
+.sidebar .marca strong, .sidebar .marca h2, .sidebar .brand strong,
+.sidebar .modulo-info h3, .sidebar-panel strong {
+  color: #174b50 !important;
+}
+.sidebar .marca small, .sidebar .marca span, .sidebar .brand small,
+.sidebar .menu-titulo, .sidebar .side-label, .sidebar .modulo-info p,
+.sidebar .sidebar-pie, .sidebar .sidebar-inferior, .sidebar .side-bottom,
+.sidebar .estado-sistema {
+  color: #527174 !important;
+}
+.sidebar .menu-enlace, .sidebar .menu-link, .sidebar .nav a,
+.sidebar-panel .nav-link-item {
+  color: #315b5d !important;
+  background: transparent !important;
+  border-radius: 9px !important;
+}
+.sidebar .menu-enlace:hover, .sidebar .menu-enlace.activo,
+.sidebar .menu-link:hover, .sidebar .menu-link.activo,
+.sidebar .nav a:hover, .sidebar .nav a.active,
+.sidebar-panel .nav-link-item:hover, .sidebar-panel .nav-link-item.active {
+  background: #c2e3dd !important;
+  color: #124b4b !important;
+}
+.sidebar .menu-link.activo, .sidebar .nav a.active,
+.sidebar-panel .nav-link-item.active {
+  border-left: 3px solid #168b83 !important;
+}
+.sidebar a.volver-inicio, .sidebar .side-bottom a,
+.sidebar-panel a { color: #286b69 !important; }
+.marca-icono, .brand-icon, .logo-icon {
+  background: #168b83 !important;
+  color: #ffffff !important;
+}
+
+/* Fondo, encabezados, tarjetas, paneles y superficies */
+main, .contenido, .content, .layout, .app, .aplicacion {
+  background-color: #f1f8f7 !important;
+}
+.panel, .tarjeta, .tarjeta-raices, .tarjeta-informacion,
+.tarjeta-resumen, .panel-detalle, .surface-card, .surface-banner,
+.metric, .history-item, .visual-card, .module-card, .stat-item,
+.about-content, .contenedor, .panel-zonas-oscilacion,
+.seccion, .seccion-panel, .campo, .form-card, .result-card {
+  background: #ffffff !important;
+  color: #173b3d !important;
+  border-color: #c9dfdc !important;
+  box-shadow: 0 7px 22px rgba(30, 83, 80, .07) !important;
+}
+.tarjetas-resumen .tarjeta-resumen, .tarjeta-resumen,
+.stat-item, .metric {
+  background: #eaf5f3 !important;
+}
+.bienvenida, .barra-superior, .topbar, .titulo-seccion,
+.encabezado-seccion {
+  background-color: #e7f2f1 !important;
+  color: #173b3d !important;
+  border-color: #c9dfdc !important;
+}
+.bienvenida, .surface-banner {
+  background: linear-gradient(135deg, #d9efeb 0%, #edf7f5 100%) !important;
+  color: #173b3d !important;
+}
+.bienvenida *, .surface-banner *, .topbar *, .barra-superior * {
+  color: inherit;
+}
+.panel, .tarjeta, .surface-card, .module-card { border-radius: 14px; }
+.module-card:hover { border-color: #168b83 !important; }
+
+/* Botones y acciones: fondos oscuros con texto claro, fondos claros con texto oscuro */
+button, .btn, .boton, .boton-secundario, .btn-secondary,
+.mp-estado, .calendario-toolbar button {
+  color: #174b50 !important;
+  background-color: #dcefeb !important;
+  border-color: #b7d8d2 !important;
+}
+button:hover, .btn:hover, .boton:hover, .boton-secundario:hover,
+.btn-secondary:hover, .mp-estado:hover {
+  background-color: #c7e5df !important;
+  color: #123f42 !important;
+}
+.boton-principal, .btn-primary, .btn-primary:hover,
+.zona-form-submit button, .mp-actualizar {
+  background: #168b83 !important;
+  border-color: #168b83 !important;
+  color: #ffffff !important;
+}
+.boton-principal:hover, .btn-primary:hover, .mp-actualizar:hover {
+  background: #0f716d !important;
+  border-color: #0f716d !important;
+  color: #ffffff !important;
+}
+button:disabled, .btn:disabled {
+  background: #e5eeec !important;
+  color: #829997 !important;
+  border-color: #d2e1de !important;
+}
+
+/* Formularios y controles */
+input, select, textarea, .field-input,
+.campo-raices input, .campo-raices select, .campo-raices textarea {
+  background: #ffffff !important;
+  color: #173b3d !important;
+  border: 1px solid #bcd6d2 !important;
+  border-radius: 8px;
+}
+input::placeholder, textarea::placeholder {
+  color: #78918f !important;
+  opacity: 1;
+}
+label { color: #315b5d !important; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(22, 139, 131, .2) !important;
+  border-color: #168b83 !important;
+}
+
+/* Tablas, listas, separadores y elementos de datos */
+table { color: #24494b !important; border-color: #c9dfdc !important; }
+th {
+  background: #dcefeb !important;
+  color: #174b50 !important;
+}
+td { color: #315b5d !important; border-color: #d6e7e4 !important; }
+tbody tr:nth-child(even) { background: #f3f9f8 !important; }
+tbody tr:hover { background: #e3f3ef !important; }
+hr, .border-b, .border-t { border-color: #c9dfdc !important; }
+
+/* Neutraliza utilidades Tailwind oscuras y colores fijos de las pestañas */
+.bg-white { background-color: #ffffff !important; }
+.bg-slate-50, .bg-slate-100, .bg-gray-50, .bg-blue-50,
+.bg-blue-100, .bg-blue-200\/80, .bg-blue-50\/40,
+.bg-red-100, .bg-slate-200 {
+  background-color: #eaf5f3 !important;
+}
+.bg-slate-800, .bg-slate-900, .bg-gray-900 {
+  background-color: #dcefeb !important;
+  color: #174b50 !important;
+}
+.text-white { color: #ffffff !important; }
+.text-slate-900, .text-slate-800, .text-slate-700,
+.text-gray-900, .text-gray-800, .text-gray-700,
+.text-blue-700, .text-blue-800, .text-blue-800\/80,
+.text-blue-900, .text-blue-900\/80, .text-blue-950,
+.text-indigo-900 {
+  color: #174b50 !important;
+}
+.text-slate-600, .text-slate-500, .text-gray-600,
+.text-gray-500, .text-slate-400, .text-gray-400,
+.text-blue-600 {
+  color: #527174 !important;
+}
+.text-blue-100, .text-blue-200, .text-blue-300,
+.text-slate-300, .text-slate-200, .text-gray-200 {
+  color: #315b5d !important;
+}
+.text-red-800 { color: #963d4b !important; }
+.border-slate-200, .border-slate-300, .border-gray-200,
+.border-slate-700, .border-slate-800,
+.border-blue-200, .border-blue-200\/80,
+.border-blue-300, .border-red-300 {
+  border-color: #c9dfdc !important;
+}
+
+/* Portada inicial: navbar, hero, estadísticas, módulos y pie */
+.navbar, .encabezado {
+  background: #e2f1ef !important;
+  color: #174b50 !important;
+  border-color: #c9dfdc !important;
+  box-shadow: 0 3px 16px rgba(30, 83, 80, .06) !important;
+}
+.nav-links a, .encabezado nav a {
+  color: #315b5d !important;
+}
+.nav-links a:hover, .nav-links a.active,
+.encabezado nav a:hover, .encabezado nav a.activo {
+  color: #0f716d !important;
+}
+.hero, .hero-content { color: #173b3d !important; }
+.hero h1, .hero h2, .hero p, .hero-content * {
+  color: #173b3d;
+}
+.hero { background-color: #f1f8f7 !important; }
+.hero-visual, .visual-card {
+  background: #e4f3f0 !important;
+  color: #174b50 !important;
+  border-color: #c9dfdc !important;
+}
+.stats {
+  background: #dcefeb !important;
+  color: #174b50 !important;
+  border-color: #c9dfdc !important;
+}
+.stats *, .stat-item *, .modules-section *, .about-section * {
+  color: inherit;
+}
+.modules-section, .about-section {
+  background: #f1f8f7 !important;
+  color: #173b3d !important;
+}
+.module-number, .tag, .section-heading p, .live-label {
+  color: #147c78 !important;
+}
+.tag, .live-label {
+  background: #d5eee8 !important;
+}
+footer, .pie {
+  background: #e2f1ef !important;
+  color: #527174 !important;
+}
+
+/* Componentes especiales, escenarios, ecuaciones y gráficos */
+.formula-raices, .callout, .equation, .scenario, .field,
+.result-box, .history-item, .linea-catalogo-item,
+.calendario-mantenimiento, .calendario-dia {
+  background: #f7fbfa !important;
+  color: #24494b !important;
+  border-color: #c9dfdc !important;
+}
+.scenario.active, .escenario-chip.active {
+  background: #d4eee8 !important;
+  border-color: #168b83 !important;
+  color: #174b50 !important;
+}
+.scenario *, .callout *, .equation *, .field *,
+.result-box *, .history-item * {
+  color: inherit;
+}
+.linea-estaciones span, .calendario-evento {
+  background: #dcefeb !important;
+  color: #24595a !important;
+}
+.linea-estaciones, .linea-estaciones small,
+.linea-catalogo-titulo small, .nota-catalogo,
+.calendario-dia-nombre, .calendario-numero,
+.calendario-evento, .calendario-evento i {
+  color: #315b5d !important;
+}
+.zona-barra-fondo { background: #d5e8e4 !important; }
+.zona-barra-valor {
+  background: linear-gradient(90deg, #168b83, #54b9a8) !important;
+}
+.calendario-toolbar button {
+  background: #168b83 !important;
+  color: #ffffff !important;
+}
+.estado-vencido { background: #f8e5e8 !important; color: #963d4b !important; }
+.estado-proximo { background: #fff2d8 !important; color: #79551a !important; }
+.estado-finalizado { background: #dff2e7 !important; color: #246342 !important; }
+.estado-programado { background: #dcefeb !important; color: #24595a !important; }
+
+/* Texto de iconos, etiquetas y estados con contraste suficiente */
+.badge, .chip, .etiqueta, .top-tag {
+  border-color: #c9dfdc;
+}
+.text-emerald-400, .text-emerald-500 { color: #247b60 !important; }
+.bg-emerald-400, .bg-emerald-500 { background-color: #4da98d !important; }
+
+/* Ajustes finales de contraste para utilidades de color heredadas */
+.sidebar .text-white, .sidebar-panel .text-white,
+.sidebar .text-slate-100, .sidebar-panel .text-slate-100,
+.panel .text-white, .surface-card .text-white,
+.tarjeta .text-white, .module-card .text-white {
+  color: #174b50 !important;
+}
+.bg-blue-600, .bg-blue-700, .bg-indigo-600, .bg-indigo-700,
+.bg-cyan-600, .bg-teal-600, .bg-emerald-600 {
+  background-color: #168b83 !important;
+  color: #ffffff !important;
+}
+.hover\:bg-blue-700:hover, .hover\:bg-indigo-700:hover {
+  background-color: #0f716d !important;
+  color: #ffffff !important;
+}
+.text-blue-500, .text-indigo-500, .text-cyan-600,
+.text-teal-600, .text-emerald-600 {
+  color: #147c78 !important;
+}
+.bg-blue-900, .bg-indigo-900, .bg-gray-800,
+.bg-slate-700 {
+  background-color: #dcefeb !important;
+  color: #174b50 !important;
+}
+
+/* =========================================
+   COLORES DE LETRAS - PORTADA PRINCIPAL
+   Verde claro y celeste claro
+   ========================================= */
+
+/* Etiqueta superior */
+.hero .tag {
+    color: #B8F0D8 !important;
+}
+
+/* Título principal */
+.hero h1 {
+    color: #D2F5E9 !important;
+}
+
+/* Texto DE RIESGOS */
+.hero h1 span {
+    color: #AEEAF2 !important;
+}
+
+/* Descripción de la plataforma */
+.hero-content > p {
+    color: #C5E9E8 !important;
+}
+
+/* Texto inferior */
+.hero .hero-note {
+    color: #B8E5DC !important;
+}
+
+/* Etiqueta superior de la portada */
+.hero .tag {
+    background: transparent !important;
+    color: #B8F0D8 !important;
+    border: none !important;
+    box-shadow: none !important;
+}

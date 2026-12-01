@@ -794,3 +794,40 @@ Los escenarios disponibles son NORMAL, ESTRÉS y MAL CONDICIONADO. Los parámetr
 **Validación de parámetros:** N debe ser par y potencia de dos para que puedan ejecutarse Simpson 1/3 y Romberg. La interfaz ofrece valores compatibles.
 
 **Importante:** este módulo tiene fines académicos. No está conectado a equipos reales y sus resultados no deben utilizarse para decisiones operativas de seguridad.
+
+
+---
+
+## Actualización complementaria: red Mi Teleférico, mantenimiento y análisis por zonas
+
+Esta versión conserva los módulos y simuladores originales y añade funcionalidades complementarias:
+
+- Catálogo de las diez líneas de Mi Teleférico y sus estaciones.
+- Colores identificativos aproximados para uso visual (no son especificaciones HEX oficiales).
+- Asociación opcional de componentes mecánicos con una línea y estación.
+- Programación de mantenimientos por línea, estación y componente, independiente del mantenimiento predictivo existente.
+- Registro de mediciones de oscilación por zona/estación y comparación de promedios por unidad.
+- Tema visual corporativo azul marino en los módulos y la página principal.
+
+### Aplicar los cambios de base de datos
+
+Después de configurar las variables locales en `.env` y activar el entorno virtual:
+
+```bash
+flask --app app db upgrade
+python crear_catalogo_teleferico.py
+python app.py
+```
+
+La migración `c2a4f6b8d901` agrega tablas y columnas opcionales. No elimina las tablas anteriores ni modifica las mediciones existentes. El script `crear_catalogo_teleferico.py` carga el catálogo de manera idempotente (puede ejecutarse más de una vez sin duplicar las líneas/estaciones).
+
+### Fuentes para el catálogo de líneas y estaciones
+
+- Mi Teleférico, página institucional de líneas: https://www.miteleferico.bo/nuestras-lineas/
+- Ministerio de Obras Públicas, Servicios y Vivienda, nota del 18 de diciembre de 2025 con estaciones por línea: https://www.oopp.gob.bo/nota_prensa/mi-teleferico-opera-con-normalidad-en-sus-10-lineas-de-la-red-metropolitana/
+
+Las zonas son referencias geográficas descriptivas asociadas a las estaciones; no equivalen a límites distritales oficiales. Los registros de oscilación son ingresados por el usuario y no se generan automáticamente a partir de la simulación académica.
+
+### Configuración local
+
+Por seguridad, el paquete distribuible no incluye el archivo `.env` local. Copia `.env.example` a `.env` y configura tu contraseña y URL de PostgreSQL antes de ejecutar la aplicación.

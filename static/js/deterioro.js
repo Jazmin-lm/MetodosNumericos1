@@ -157,7 +157,7 @@ function actualizarTablas(componentes) {
         const filaInventario = document.createElement("tr");
         const celdaInventario = document.createElement("td");
 
-        celdaInventario.colSpan = 7;
+        celdaInventario.colSpan = 8;
         celdaInventario.className = "sin-datos";
         celdaInventario.textContent =
             "No hay componentes registrados todavía.";
@@ -192,6 +192,16 @@ function actualizarTablas(componentes) {
         crearCelda(filaInventario, componente.nombre);
         crearCelda(filaInventario, componente.tipo);
         crearCelda(filaInventario, componente.ubicacion);
+        const celdaLinea = document.createElement("td");
+        if (componente.linea) {
+            const puntoLinea = document.createElement("span");
+            puntoLinea.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:${componente.linea_color || "#64748b"}`;
+            celdaLinea.appendChild(puntoLinea);
+        }
+        celdaLinea.appendChild(document.createTextNode(
+            [componente.linea, componente.estacion].filter(Boolean).join(" · ") || "Sin asociar"
+        ));
+        filaInventario.appendChild(celdaLinea);
         crearCelda(filaInventario, componente.unidad_indicador);
         crearCelda(filaInventario, componente.umbral_inspeccion);
 
@@ -297,6 +307,8 @@ document.getElementById("form-componente")
             nombre: document.getElementById("nombre").value.trim(),
             tipo: document.getElementById("tipo").value,
             ubicacion: document.getElementById("ubicacion").value.trim(),
+            linea_id: document.getElementById("componente-linea")?.value || null,
+            estacion_id: document.getElementById("componente-estacion")?.value || null,
             unidad_indicador: document.getElementById(
                 "unidad-indicador"
             ).value.trim(),
